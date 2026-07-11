@@ -1,4 +1,5 @@
-def adda(a, b):
+def add(a, b):
+    """Adds two numbers"""
     return a + b
 
 def subtraction(a, b):
@@ -7,6 +8,12 @@ def subtraction(a, b):
 	return a - b
     else:
 	return b - a
+
+def division(a, b):
+    if b == 0:
+	print('Cannot divide by 0.')
+    else:
+	return a / b
 
 
 a = int(input('Type the first number: ')
