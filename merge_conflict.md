@@ -1,1 +1,2 @@
-siulating and solving a conflict
+simulating and solving a conflict. There was a typo in "simulating"
+
