@@ -57,6 +57,8 @@ project-final-really-final
 
 Com Git, essas versões ficam registradas como **commits** dentro do mesmo projeto.
 
+Pense em cada commit como um ponto de restauração explicado. Ele não guarda apenas "o arquivo final"; ele guarda uma mudança com contexto. Isso permite responder perguntas importantes: o que mudou, quando mudou, quem mudou e qual era a intenção da mudança.
+
 ## 4. Git versus GitHub
 
 | Git | GitHub |
@@ -74,31 +76,45 @@ Uma analogia útil:
 
 O GitHub não substitui o Git. Também existem alternativas como GitLab e Bitbucket.
 
+Uma confusão comum é achar que só existe Git quando o projeto está no GitHub. Na prática, você pode usar Git inteiramente no seu computador. O GitHub entra quando você quer publicar, fazer backup remoto, colaborar com outras pessoas, abrir Pull Requests ou mostrar o projeto.
+
 ## 5. Conceitos essenciais
 
 ### Repository
 
 Diretório acompanhado pelo Git. Contém os arquivos do projeto e o histórico armazenado na pasta oculta `.git`.
 
+A pasta `.git` é a memória interna do repositório. Se ela for removida, os arquivos continuam existindo, mas o histórico deixa de estar disponível naquele diretório.
+
 ### Working directory
 
 Arquivos que você está editando atualmente.
+
+Quando você altera um arquivo no editor, a mudança aparece primeiro aqui. Nesse momento, o Git ainda não registrou nada no histórico; ele apenas consegue perceber que o arquivo está diferente da última versão conhecida.
 
 ### Staging area
 
 Área intermediária na qual você escolhe exatamente quais alterações entrarão no próximo commit.
 
+A staging area existe para dar controle. Você pode ter alterado cinco arquivos, mas decidir que apenas dois fazem parte do próximo commit. Isso ajuda a criar commits pequenos, coerentes e fáceis de revisar.
+
 ### Commit
 
 Registro permanente de um conjunto de alterações. Um commit possui identificador, autor, data e mensagem.
+
+Um bom commit deve contar uma pequena história: "esta mudança foi feita por este motivo". Se alguém ler o histórico daqui a meses, deve conseguir entender a evolução do projeto sem precisar adivinhar.
 
 ### Branch
 
 Linha independente de desenvolvimento. Permite trabalhar em uma funcionalidade sem alterar imediatamente a versão principal.
 
+Uma branch não é uma cópia pesada do projeto. Ela é uma referência para uma linha de commits. Por isso criar branches é rápido e faz sentido usar uma branch para cada mudança relevante.
+
 ### Remote
 
 Referência para uma cópia remota do repositório, normalmente hospedada no GitHub.
+
+O remoto não fica automaticamente sincronizado com sua máquina. Você busca informações com `fetch` ou `pull` e publica seus commits com `push`. Essa separação evita imaginar que salvar localmente já publicou algo online.
 
 ### Fluxo mental básico
 
@@ -178,6 +194,8 @@ git status
 
 `git status` é o seu painel de controle. Use-o antes e depois de operações importantes.
 
+Durante o aprendizado, crie o hábito de executar `git status` após cada comando. Isso mostra o efeito real do que você acabou de fazer: se um arquivo saiu de untracked para staged, se a branch está limpa ou se ainda existe algo pendente.
+
 ## 10. Estados de um arquivo
 
 Um arquivo pode estar:
@@ -206,6 +224,8 @@ git add .
 
 Use `git add .` com consciência. Em projetos reais, confira antes com `git status` para evitar adicionar segredos, logs ou arquivos gerados.
 
+A separação entre `git add` e `git commit` é intencional. Primeiro você escolhe o que entrará no registro. Depois você cria o registro. Essa etapa intermediária é o que permite transformar várias edições soltas em commits organizados.
+
 ## 12. O que um commit deve representar?
 
 Um bom commit registra uma mudança lógica e completa. Exemplos:
@@ -216,6 +236,8 @@ Um bom commit registra uma mudança lógica e completa. Exemplos:
 - adicionar testes de criação de usuário.
 
 Evite misturar, no mesmo commit, uma correção de bug, uma funcionalidade não relacionada e a formatação de vários arquivos.
+
+Teste mental: se você precisasse desfazer este commit amanhã, perderia apenas uma ideia ou várias mudanças independentes? Se a resposta for "várias", provavelmente o commit deveria ser dividido.
 
 ## 13. Exercício: histórico de uma calculadora
 
@@ -266,6 +288,8 @@ Detalhes de um commit:
 git show <commit-hash>
 ```
 
+Use o histórico como ferramenta de investigação. `git log` ajuda a encontrar quando algo mudou; `git show` ajuda a entender exatamente o que entrou em um commit específico.
+
 ## 15. Comparando alterações
 
 Alterações ainda não adicionadas ao staging:
@@ -286,6 +310,8 @@ Comparar dois commits:
 git diff <commit-a> <commit-b>
 ```
 
+O diff mostra a mudança, não apenas o arquivo final. Linhas com `+` foram adicionadas e linhas com `-` foram removidas. Revisar o diff antes do commit evita incluir alterações acidentais.
+
 ## 16. Investigando autoria
 
 ```bash
@@ -301,6 +327,8 @@ git blame path/to/file
 ## 17. Por que usar branches?
 
 Branches isolam trabalhos. A branch `main` pode continuar estável enquanto uma funcionalidade é desenvolvida em `feature/user-registration`.
+
+Sem branch, toda tentativa acontece diretamente na linha principal. Com branch, você pode experimentar, errar, corrigir e só integrar quando a mudança estiver pronta. Esse isolamento é uma das principais razões para o Git ser útil em colaboração.
 
 Listar branches:
 
@@ -349,6 +377,10 @@ O merge pode ser:
 - **fast-forward**: `main` apenas avança até os commits da outra branch;
 - **merge commit**: o Git cria um commit que une duas linhas de histórico.
 
+Merge significa integrar o trabalho de uma branch em outra. Execute o comando a partir da branch que receberá a mudança. Para trazer uma feature para `main`, primeiro vá para `main` e depois execute `git merge nome-da-branch`.
+
+Se o Git conseguir combinar tudo sozinho, o merge termina automaticamente. Se duas branches alteraram a mesma região do mesmo arquivo, ele para e pede sua decisão. Isso é um conflito, não um erro misterioso.
+
 ## 19. Nomes de branches
 
 Use nomes descritivos:
@@ -390,6 +422,8 @@ Antes de desfazer algo, responda:
 
 A resposta determina o comando correto.
 
+Essa é a regra mais importante da parte de desfazer mudanças. Descartar uma edição que ainda está no arquivo é muito diferente de desfazer um commit já enviado para outras pessoas. Antes de agir, descubra o estado da mudança.
+
 ## 22. Descartar mudança não preparada
 
 ```bash
@@ -398,6 +432,8 @@ git restore path/to/file
 
 Isso substitui o conteúdo atual pela última versão registrada. A mudança descartada pode ser difícil de recuperar.
 
+Antes de usar `restore`, rode `git diff path/to/file`. Assim você vê exatamente o que será perdido e evita descartar trabalho por impulso.
+
 ## 23. Remover do staging
 
 ```bash
@@ -405,6 +441,8 @@ git restore --staged path/to/file
 ```
 
 O arquivo continua alterado, mas deixa de fazer parte do próximo commit.
+
+Esse comando não apaga o seu trabalho. Ele apenas tira o arquivo da staging area. Depois disso, você pode decidir se vai preparar esse arquivo em outro commit ou continuar editando.
 
 ## 24. Corrigir o último commit
 
@@ -423,6 +461,8 @@ git commit --amend --no-edit
 
 Evite `amend` em commits já compartilhados, pois ele reescreve o histórico.
 
+Na prática, `amend` cria um novo commit substituindo o anterior na sua branch. Isso é útil para corrigir rapidamente um commit local, mas pode confundir outras pessoas se o commit antigo já foi publicado.
+
 ## 25. Reverter um commit compartilhado
 
 ```bash
@@ -430,6 +470,8 @@ git revert <commit-hash>
 ```
 
 `revert` cria um novo commit que desfaz o efeito de outro. É a escolha mais segura para histórico já enviado e compartilhado.
+
+A vantagem é que a história continua honesta: uma mudança entrou e depois foi desfeita. Você não precisa reescrever o histórico que outras pessoas talvez já tenham baixado.
 
 ## 26. Reset
 
@@ -446,6 +488,8 @@ git reset --hard <commit-hash>
 | `--hard` | Não | Não | Alto |
 
 Não use `reset --hard` como tentativa aleatória de resolver problemas. Ele pode apagar trabalho não commitado.
+
+`reset` move a branch atual para outro commit. O modo escolhido decide o que acontece com seus arquivos e com a staging area. Por isso ele deve ser usado com intenção clara, principalmente antes de qualquer opção `--hard`.
 
 ## 27. Guia rápido de decisão
 
@@ -490,6 +534,8 @@ cd repository
 
 `clone` baixa os arquivos, o histórico e configura `origin` automaticamente.
 
+Clonar não é igual a baixar um ZIP. O ZIP traz apenas os arquivos em um momento específico. O clone traz também o histórico Git e a conexão com o remoto.
+
 ## 30. Fetch, pull e push
 
 ### Fetch
@@ -500,6 +546,8 @@ git fetch origin
 
 Baixa informações do remoto sem integrar automaticamente as mudanças à branch atual.
 
+Use `fetch` quando quiser olhar o que mudou no remoto antes de misturar essas mudanças com seu trabalho local. Ele atualiza referências como `origin/main`, mas não altera seus arquivos de trabalho.
+
 ### Pull
 
 ```bash
@@ -508,6 +556,8 @@ git pull
 
 Busca e integra as mudanças na branch atual. Conceitualmente, normalmente equivale a `fetch` seguido de integração.
 
+`pull` é conveniente, mas exige atenção. Se você tem mudanças locais e o remoto também mudou, o Git pode precisar fazer merge ou rebase, dependendo da configuração do projeto.
+
 ### Push
 
 ```bash
@@ -515,6 +565,8 @@ git push
 ```
 
 Envia commits locais ao remoto.
+
+Pense em `push` como publicação. Depois que você envia commits para o remoto, outras pessoas podem baixá-los. Por isso, tome cuidado ao reescrever commits que já foram enviados.
 
 Antes de começar a trabalhar em uma branch compartilhada, sincronize-a. Antes do `push`, confira `status` e o histórico recente.
 
@@ -561,7 +613,11 @@ O `.gitignore` não remove arquivos que já foram commitados. Para deixar de aco
 git rm --cached path/to/file
 ```
 
+Essa diferença é importante: `.gitignore` impede que novos arquivos sejam adicionados por acidente, mas não apaga a memória de arquivos que já entraram no histórico.
+
 Se um segredo foi commitado, removê-lo do commit atual não torna o segredo seguro. Revogue ou rotacione a credencial imediatamente.
+
+Trate segredo commitado como segredo exposto. O texto pode continuar no histórico, em clones locais, caches ou forks.
 
 ---
 
@@ -579,6 +635,8 @@ Um projeto de portfólio deve considerar:
 - testes e instruções para executá-los;
 - commits compreensíveis;
 - issues ou roadmap para trabalho futuro.
+
+Um repositório profissional não é apenas código que funciona na sua máquina. Ele deve permitir que outra pessoa clone, instale, execute, teste e entenda o projeto sem depender de uma explicação oral.
 
 ## 34. README recomendado
 
@@ -608,6 +666,8 @@ Short description of the problem and solution.
 
 Evite usar métricas inventadas, declarar produção sem evidência ou apresentar código gerado que você não consegue explicar.
 
+O README deve responder primeiro: o que é o projeto, por que ele existe, como rodar e como testar. Detalhes de arquitetura entram depois que o leitor já entendeu o objetivo.
+
 ## 35. Licenças
 
 Sem uma licença, outras pessoas não recebem automaticamente permissão para usar, modificar ou distribuir seu código. Licenças comuns incluem MIT, Apache-2.0 e GPL-3.0. Escolha de acordo com o propósito do projeto e, em contexto comercial, confirme as regras da organização.
@@ -624,6 +684,8 @@ Uma boa issue contém:
 - critérios de aceitação;
 - informações técnicas relevantes.
 
+Issues boas transformam ideias vagas em trabalho executável. Em vez de "melhorar calculadora", prefira uma tarefa com comportamento esperado, critério de aceite e contexto técnico.
+
 ---
 
 # Parte IX — Colaboração profissional
@@ -631,6 +693,8 @@ Uma boa issue contém:
 ## 37. Pull Request
 
 Uma Pull Request (PR) propõe a integração de mudanças de uma branch em outra. Ela permite revisão, discussão, testes automatizados e registro da decisão.
+
+A PR não é apenas um botão para merge. Ela é o lugar onde você explica a intenção, mostra o escopo, recebe feedback e deixa rastreável por que aquela mudança entrou.
 
 Fluxo comum:
 
@@ -668,6 +732,8 @@ No database migration is required.
 
 Uma PR deve ser pequena o suficiente para ser revisada com atenção.
 
+A descrição deve economizar tempo do revisor. Não diga apenas "update files". Explique o problema, a solução, como testar e qualquer risco conhecido.
+
 ## 39. Code Review
 
 Ao revisar código, avalie:
@@ -683,9 +749,13 @@ Ao revisar código, avalie:
 
 Comentários devem criticar o código, não a pessoa. Explique o problema e, quando possível, a consequência ou uma alternativa.
 
+Um bom comentário de review tem três partes: o que foi observado, por que isso importa e qual mudança poderia resolver. Esse formato ajuda a conversa a ficar técnica e produtiva.
+
 ## 40. Fork
 
 Um fork é uma cópia de um repositório na sua conta. É comum em projetos open source quando você não possui permissão direta de escrita.
+
+Nesse fluxo, `origin` normalmente aponta para o seu fork, e `upstream` aponta para o projeto original. Você publica no seu fork e abre uma PR pedindo que o projeto original aceite a mudança.
 
 Fluxo simplificado:
 
@@ -708,6 +778,8 @@ git fetch upstream
 ## 41. Por que conflitos acontecem?
 
 Um conflito ocorre quando o Git não consegue decidir sozinho como combinar alterações. O caso mais comum é quando duas branches modificam a mesma região do mesmo arquivo.
+
+Conflito não significa que você fez algo errado. Significa que duas linhas de trabalho chegaram a respostas diferentes para o mesmo trecho, e o Git precisa que uma pessoa escolha o resultado final correto.
 
 Marcadores de conflito:
 
@@ -744,6 +816,8 @@ git merge --abort
 
 Não escolha automaticamente “ours” ou “theirs” sem compreender o código. Um resultado sem marcadores pode continuar funcionalmente errado.
 
+Ao resolver, não pense em "qual lado vence". Pense em "qual deve ser o conteúdo final correto". Muitas vezes a resposta é combinar partes dos dois lados.
+
 ## 43. Exercício de conflito controlado
 
 1. Em `main`, crie um arquivo com uma mensagem e faça commit.
@@ -762,6 +836,8 @@ Checkpoint: explique por que o Git não tinha informação suficiente para escol
 ## 44. Mensagens de commit
 
 Prefira mensagens no imperativo e que expliquem o resultado:
+
+Uma boa mensagem completa a frase "este commit vai...". Por exemplo, "Fix division by zero handling" explica o resultado melhor do que "changes" ou "final".
 
 ```text
 Add user registration endpoint
@@ -783,6 +859,8 @@ now works
 ## 45. Conventional Commits
 
 É uma convenção opcional, útil para padronizar o histórico:
+
+O tipo do commit deve refletir a intenção principal. Se a mudança adiciona funcionalidade, use `feat`. Se corrige comportamento incorreto, use `fix`. Se só altera documentação, use `docs`.
 
 ```text
 feat: add appointment scheduling
@@ -809,6 +887,8 @@ Principais tipos:
 
 Um commit atômico contém uma única mudança coerente. Deve ser possível entendê-lo, revisá-lo e, idealmente, revertê-lo sem carregar alterações não relacionadas.
 
+Atômico não significa pequeno a qualquer custo. Um commit pode alterar código, teste e documentação se tudo fizer parte da mesma intenção. O problema é misturar intenções diferentes.
+
 Antes do commit:
 
 ```bash
@@ -833,6 +913,8 @@ git stash pop
 
 `stash` é útil para uma interrupção curta, mas não deve virar armazenamento permanente de trabalho.
 
+Use mensagens claras no stash. Uma lista cheia de entradas sem contexto vira difícil de entender depois de alguns dias.
+
 ## 48. Tags
 
 Tags marcam pontos importantes, como releases:
@@ -848,6 +930,8 @@ Versionamento semântico usa, em geral, `MAJOR.MINOR.PATCH`:
 - `MINOR`: funcionalidade compatível;
 - `PATCH`: correção compatível.
 
+Uma branch se move conforme novos commits entram. Uma tag, por outro lado, marca um commit específico. Por isso tags são usadas para indicar versões publicadas.
+
 ## 49. Rebase
 
 O rebase reaplica commits sobre outra base, produzindo um histórico mais linear:
@@ -860,6 +944,8 @@ git rebase origin/main
 
 Ele reescreve commits. Regra prática: não faça rebase de histórico público compartilhado sem um acordo explícito da equipe.
 
+Modelo mental: no merge, você junta duas linhas e registra a junção. No rebase, você pega seus commits e os reaplica como se tivessem nascido a partir de uma base mais recente.
+
 ### Interactive rebase
 
 ```bash
@@ -867,6 +953,8 @@ git rebase -i HEAD~3
 ```
 
 Permite reorganizar, combinar, editar ou remover commits locais. Pratique apenas em uma branch descartável antes de usar em trabalho importante.
+
+Interactive rebase é uma ferramenta de edição de histórico. Use para limpar commits locais antes da publicação, não para reescrever sem acordo uma branch que outras pessoas já usam.
 
 ## 50. Cherry-pick
 
@@ -877,6 +965,8 @@ git cherry-pick <commit-hash>
 ```
 
 Use quando realmente precisar transportar uma alteração específica. Não é substituto para um fluxo de integração bem definido.
+
+Exemplo comum: uma correção urgente feita em uma branch de desenvolvimento também precisa entrar em uma branch de release. `cherry-pick` permite trazer apenas aquele commit.
 
 ## 51. Reflog
 
@@ -893,6 +983,8 @@ git switch -c recovery/<description> <commit-hash>
 ```
 
 Criar uma branch de recuperação é mais seguro do que executar imediatamente outro reset.
+
+O reflog é local. Ele mostra movimentos recentes das referências na sua máquina, como commits, resets, rebases e trocas de branch. Use-o como ferramenta de recuperação, não como backup permanente.
 
 ## 52. Bisect
 
@@ -912,11 +1004,15 @@ git bisect reset
 
 É especialmente poderoso quando existe um teste automatizado capaz de determinar se uma versão está boa ou ruim.
 
+A ideia é uma busca binária: você informa um commit bom e um commit ruim. O Git escolhe pontos intermediários, você testa, e o intervalo vai diminuindo até encontrar o commit que introduziu o bug.
+
 ## 53. Hooks e automação
 
 Git hooks executam ações em eventos como commit ou push. Podem formatar código, executar lint ou impedir commits inválidos. Em equipes, ferramentas como `pre-commit`, Husky ou pipelines de CI ajudam a compartilhar essas verificações.
 
 Não confie apenas em hooks locais para controles críticos, pois eles podem não estar instalados ou podem ser ignorados. Repita as verificações importantes na CI.
+
+Hooks ajudam antes do commit ou push. CI ajuda depois da publicação, em um ambiente compartilhado e padronizado.
 
 ---
 
@@ -977,6 +1073,8 @@ git push --force-with-lease
 
 Ele oferece uma proteção adicional contra sobrescrever atualizações remotas inesperadas. Ainda assim, compreenda o impacto antes de usar.
 
+Force push substitui a referência remota pela sua referência local. Isso pode apagar commits de outra pessoa da ponta da branch. Use apenas quando a reescrita for intencional e combinada.
+
 ---
 
 # Parte XIV — Fluxos de trabalho
@@ -991,6 +1089,8 @@ main → feature branch → Pull Request → main
 
 Mesmo trabalhando sozinho, abrir PRs em projetos de portfólio treina documentação, revisão e disciplina.
 
+Esse fluxo cria um ritual de qualidade: branch, commits focados, descrição, revisão do diff e integração. O resultado é um histórico mais fácil de avaliar.
+
 ## 58. GitHub Flow
 
 1. `main` permanece integrável;
@@ -1002,6 +1102,8 @@ Mesmo trabalhando sozinho, abrir PRs em projetos de portfólio treina documenta�
 
 É um bom ponto de partida para aplicações web e equipes com entrega contínua.
 
+A força do GitHub Flow está na simplicidade. Ele funciona melhor quando `main` permanece saudável e as branches têm vida curta.
+
 ## 59. Trunk-based development
 
 Desenvolvedores integram mudanças pequenas e frequentes em uma branch principal, usando branches muito curtas e, quando necessário, feature flags. Reduz divergência, mas exige boa automação e disciplina.
@@ -1011,6 +1113,8 @@ Desenvolvedores integram mudanças pequenas e frequentes em uma branch principal
 Usa branches de longa duração como `main` e `develop`, além de branches de feature, release e hotfix. Pode servir a ciclos de release específicos, mas frequentemente adiciona complexidade desnecessária para projetos pequenos e aplicações com entrega contínua.
 
 Não escolha um fluxo por popularidade. Considere frequência de deploy, tamanho da equipe, necessidade de releases paralelas e maturidade da automação.
+
+Para estudos e projetos pequenos, comece simples. Domine GitHub Flow antes de adotar modelos mais complexos.
 
 ---
 
@@ -1037,6 +1141,8 @@ Praticar:
 
 Entrega: repositório local `calculator-cli` com histórico organizado.
 
+Meta da semana: olhar para `git status` e entender sem adivinhar o que está untracked, modified, staged ou committed.
+
 ## Semana 2 — Branches, merge e recuperação
 
 Estudar:
@@ -1055,6 +1161,8 @@ Praticar:
 - recuperar um commit em um repositório de teste.
 
 Entrega: calculadora com funcionalidades integradas por branches.
+
+Meta da semana: perder o medo de branch e conflito. Conflito praticado em laboratório deixa de ser mistério quando aparecer em um projeto real.
 
 ## Semana 3 — GitHub e colaboração
 
@@ -1078,6 +1186,8 @@ Praticar:
 
 Entrega: repositório público com README em inglês e pelo menos três PRs fechadas.
 
+Meta da semana: transformar commits locais em colaboração rastreável. Mesmo sozinho, use PRs como treino de comunicação técnica.
+
 ## Semana 4 — Fluxo profissional
 
 Estudar:
@@ -1100,6 +1210,8 @@ Praticar:
 
 Entrega: projeto final com histórico, PRs, release e documentação profissionais.
 
+Meta da semana: agir como mantenedor do próprio projeto. Isso significa pensar em reprodutibilidade, segurança, revisão e histórico, não apenas em fazer o código rodar.
+
 ---
 
 # Parte XVI — Projeto final guiado
@@ -1107,6 +1219,8 @@ Entrega: projeto final com histórico, PRs, release e documentação profissiona
 ## 61. Projeto: Task Manager API
 
 Crie uma API simples de tarefas com Python e FastAPI. O foco do exercício é Git/GitHub; mantenha a regra de negócio pequena.
+
+O objetivo não é construir o sistema mais complexo possível. O objetivo é praticar um fluxo real: issue, branch, commits pequenos, testes, PR, revisão e merge.
 
 ### Funcionalidades
 
@@ -1206,6 +1320,8 @@ git push
 
 Adapte a integração das atualizações remotas ao fluxo definido pela equipe.
 
+Antes de publicar, confirme três coisas: não há mudanças locais esquecidas, os commits recentes são os esperados e você sabe se o remoto mudou.
+
 ---
 
 # Parte XVIII — Autoavaliação
@@ -1252,6 +1368,8 @@ Você não precisa memorizar todos os comandos. O domínio aparece quando você:
 - cria um histórico útil para outras pessoas;
 - consegue colaborar sem sobrescrever trabalho alheio.
 
+O bom uso de Git não é nunca errar. É saber diagnosticar o estado atual, escolher uma ação segura e explicar o motivo da escolha.
+
 ---
 
 # Parte XIX — Próximos passos
@@ -1270,3 +1388,5 @@ Depois de dominar este guia, avance para:
 - políticas Git utilizadas pela equipe em que você trabalhar.
 
 O objetivo final não é executar comandos rapidamente. É manter mudanças rastreáveis, reversíveis, revisáveis e seguras.
+
+Ao continuar estudando, mantenha a mesma postura: entenda o problema que a ferramenta resolve antes de decorar a ferramenta.
