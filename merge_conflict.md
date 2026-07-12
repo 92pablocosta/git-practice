@@ -1,1 +1,1 @@
-siulating and solving a conflict
+simulating and solving a merge conflict. 
